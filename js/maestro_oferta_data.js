@@ -6,10 +6,9 @@
 
 const MAESTRO_OFERTA_1_2026 = [
   // ADMINISTRACION
-  { sigla:"ADM100", grupo:"SA", materia:"Administración", docente:"Flores Flores Marcos Oscar", dias:["lunes","miercoles","viernes"], inicio:"07:00", fin:"08:30" },
+  { sigla:"ADM100", grupo:"SA", materia:"Administración", docente:"Flores Flores Marcos Oscar", dias:["lunes","miercoles","viernes"], inicio:"18:15", fin:"19:45" },
   { sigla:"ADM100", grupo:"SB", materia:"Administración", docente:"Flores Flores Marcos Oscar", dias:["lunes","miercoles","viernes"], inicio:"07:00", fin:"08:30" },
   { sigla:"ADM100", grupo:"SC", materia:"Administración", docente:"Cabello Merida Juan Ruben", dias:["lunes","miercoles","viernes"], inicio:"07:00", fin:"08:30" },
-  { sigla:"ADM100", grupo:"SA", materia:"Administración", docente:"Flores Flores Marcos Oscar", dias:["lunes","miercoles","viernes"], inicio:"18:15", fin:"19:45" },
 
   // CONTABILIDAD
   { sigla:"ADM200", grupo:"SA", materia:"Contabilidad", docente:"Flores Flores Marcos Oscar", dias:["lunes","miercoles","viernes"], inicio:"08:30", fin:"10:00" },
@@ -28,7 +27,7 @@ const MAESTRO_OFERTA_1_2026 = [
   { sigla:"ECO300", grupo:"SB", materia:"Economía para la Gestión", docente:"Terrazas Soto Ricardo", dias:["lunes","miercoles","viernes"], inicio:"11:30", fin:"13:00" },
 
   // PREPARACION Y EVALUACION PROYECTOS
-  { sigla:"ECO449", grupo:"SA", materia:"Preparación y Evaluación de Proyectos", docente:"Gutierrez Bruno Katime Esther", dias:[], inicio:"", fin:"" },
+  { sigla:"ECO449", grupo:"SA", materia:"Preparación y Evaluación de Proyectos", docente:"Gutierrez Bruno Katime Esther", dias:["martes","jueves"], inicio:"09:15", fin:"11:30" },
   { sigla:"ECO449", grupo:"SI", materia:"Preparación y Evaluación de Proyectos", docente:"Perez Ferreira Ubaldo", dias:["miercoles","viernes"], inicio:"07:00", fin:"09:15" },
 
   // ELC – materias especiales
@@ -55,31 +54,45 @@ const MAESTRO_OFERTA_1_2026 = [
   { sigla:"ELT384", grupo:"SR", materia:"Sistemas de Comunicación II", docente:"Selaya Garvizu Ivan Vladishlav", dias:["martes","viernes"], inicio:"13:00", fin:"16:00" },
 
   // FISICA I
-  { sigla:"FIS100", grupo:"I1", materia:"Física I", docente:"Lamas Rodriguez Marcos Rodrigo", dias:["miercoles","jueves","sabado"], inicio:"16:00", fin:"18:15" },
-  { sigla:"FIS100", grupo:"SG", materia:"Física I", docente:"Sanchez Hervas Jose Gabriel", dias:["lunes","martes","jueves"], inicio:"07:00", fin:"09:15" },
-  { sigla:"FIS100", grupo:"Z4", materia:"Física I", docente:"Calderon Flores Modesto Franklin", dias:["lunes","miercoles","viernes","sabado"], inicio:"16:45", fin:"18:15" },
-  { sigla:"FIS100", grupo:"SI", materia:"Física I", docente:"Cayoja Lucana Victor Milton", dias:["martes","jueves","viernes"], inicio:"07:00", fin:"09:15" },
-  { sigla:"FIS100", grupo:"SK", materia:"Física I", docente:"Cayoja Lucana Victor Milton", dias:["martes","jueves","viernes"], inicio:"16:00", fin:"18:15" },
-  { sigla:"FIS100", grupo:"SM", materia:"Física I", docente:"Sanchez Velasco Enrique", dias:["lunes","martes","miercoles"], inicio:"15:15", fin:"16:45" },
+  { sigla:"FIS100", grupo:"I1", materia:"Física I (lun/mié)", docente:"Lamas Rodriguez Marcos Rodrigo", dias:["lunes","miercoles"], inicio:"16:00", fin:"18:15" },
+  { sigla:"FIS100", grupo:"I1", materia:"Física I (lab. sáb)", docente:"Lamas Rodriguez Marcos Rodrigo", dias:["sabado"], inicio:"19:00", fin:"20:30" },
+  { sigla:"FIS100", grupo:"SG", materia:"Física I (mar/jue)", docente:"Sanchez Hervas Jose Gabriel", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"FIS100", grupo:"SG", materia:"Física I (lab. lun)", docente:"Sanchez Hervas Jose Gabriel", dias:["lunes"], inicio:"13:00", fin:"14:30" },
+  { sigla:"FIS100", grupo:"Z4", materia:"Física I (lun/mié/vie)", docente:"Calderon Flores Modesto Franklin", dias:["lunes","miercoles","viernes"], inicio:"16:45", fin:"18:15" },
+  { sigla:"FIS100", grupo:"Z4", materia:"Física I (lab. sáb)", docente:"Calderon Flores Modesto Franklin", dias:["sabado"], inicio:"08:30", fin:"10:00" },
+  { sigla:"FIS100", grupo:"SI", materia:"Física I (mar/jue)", docente:"Cayoja Lucana Victor Milton", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"FIS100", grupo:"SI", materia:"Física I (lab. vie)", docente:"Cayoja Lucana Victor Milton", dias:["viernes"], inicio:"10:00", fin:"11:30" },
+  { sigla:"FIS100", grupo:"SK", materia:"Física I (lun/mié)", docente:"Cayoja Lucana Victor Milton", dias:["lunes","miercoles"], inicio:"16:00", fin:"18:15" },
+  { sigla:"FIS100", grupo:"SK", materia:"Física I (lab. vie)", docente:"Cayoja Lucana Victor Milton", dias:["viernes"], inicio:"16:00", fin:"17:30" },
+  { sigla:"FIS100", grupo:"SM", materia:"Física I (lun/mié/vie)", docente:"Sanchez Velasco Enrique", dias:["lunes","miercoles","viernes"], inicio:"15:15", fin:"16:45" },
+  { sigla:"FIS100", grupo:"SM", materia:"Física I (lab. mar)", docente:"Sanchez Velasco Enrique", dias:["martes"], inicio:"15:15", fin:"18:15" },
   { sigla:"FIS100", grupo:"SP", materia:"Física I", docente:"Cano Cespedes Jorge", dias:["lunes","miercoles"], inicio:"07:00", fin:"09:15" },
   { sigla:"FIS100", grupo:"Z1", materia:"Física I", docente:"Ortiz Arteaga Victor Hugo", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
   { sigla:"FIS100", grupo:"Z2", materia:"Física I", docente:"Roman Roca Rufino Wilberto", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
   { sigla:"FIS100", grupo:"Z3", materia:"Física I", docente:"Por Designar", dias:[], inicio:"", fin:"" },
-  { sigla:"FIS100", grupo:"Z5", materia:"Física I", docente:"Lazo Arteaga Carlos Roberto", dias:["martes","miercoles","jueves"], inicio:"18:15", fin:"20:30" },
+  { sigla:"FIS100", grupo:"Z5", materia:"Física I (mar/jue)", docente:"Lazo Arteaga Carlos Roberto", dias:["martes","jueves"], inicio:"18:15", fin:"20:30" },
+  { sigla:"FIS100", grupo:"Z5", materia:"Física I (lab. mié)", docente:"Lazo Arteaga Carlos Roberto", dias:["miercoles"], inicio:"16:45", fin:"18:15" },
   { sigla:"FIS100", grupo:"R1", materia:"Física I", docente:"Aranibar Quiroz Martha Monica", dias:["lunes","miercoles","viernes","sabado"], inicio:"07:00", fin:"08:30" },
-  { sigla:"FIS100", grupo:"Z6", materia:"Física I", docente:"Artunduaga Vasquez Adrian Ricardo", dias:["lunes","miercoles","viernes","sabado"], inicio:"10:00", fin:"11:30" },
+  { sigla:"FIS100", grupo:"Z6", materia:"Física I (lun/mié/vie)", docente:"Artunduaga Vasquez Adrian Ricardo", dias:["lunes","miercoles","viernes"], inicio:"10:00", fin:"11:30" },
+  { sigla:"FIS100", grupo:"Z6", materia:"Física I (lab. sáb)", docente:"Artunduaga Vasquez Adrian Ricardo", dias:["sabado"], inicio:"18:15", fin:"19:45" },
   { sigla:"FIS100", grupo:"MV", materia:"Física I", docente:"Robles Otondo Sergio Aryinder", dias:[], inicio:"Virtual", fin:"Virtual" },
 
   // FISICA II
-  { sigla:"FIS102", grupo:"NW", materia:"Física II", docente:"Calderon Flores Modesto Franklin", dias:["martes","miercoles","jueves"], inicio:"18:15", fin:"20:30" },
-  { sigla:"FIS102", grupo:"NX", materia:"Física II", docente:"Calderon Flores Modesto Franklin", dias:["martes","jueves","viernes"], inicio:"07:00", fin:"09:15" },
-  { sigla:"FIS102", grupo:"SA", materia:"Física II", docente:"Zeballos Paredes Daniel Luis", dias:["martes","jueves","viernes"], inicio:"13:45", fin:"16:00" },
+  { sigla:"FIS102", grupo:"NW", materia:"Física II (lun/jue)", docente:"Calderon Flores Modesto Franklin", dias:["lunes","jueves"], inicio:"18:15", fin:"20:30" },
+  { sigla:"FIS102", grupo:"NW", materia:"Física II (lab. mié)", docente:"Calderon Flores Modesto Franklin", dias:["miercoles"], inicio:"20:30", fin:"22:00" },
+  { sigla:"FIS102", grupo:"NX", materia:"Física II (mar/jue)", docente:"Calderon Flores Modesto Franklin", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"FIS102", grupo:"NX", materia:"Física II (lab. vie)", docente:"Calderon Flores Modesto Franklin", dias:["viernes"], inicio:"10:00", fin:"11:30" },
+  { sigla:"FIS102", grupo:"SA", materia:"Física II (mar/jue)", docente:"Zeballos Paredes Daniel Luis", dias:["martes","jueves"], inicio:"13:45", fin:"16:00" },
+  { sigla:"FIS102", grupo:"SA", materia:"Física II (lab. vie)", docente:"Zeballos Paredes Daniel Luis", dias:["viernes"], inicio:"15:15", fin:"16:45" },
   { sigla:"FIS102", grupo:"SB", materia:"Física II", docente:"Zeballos Paredes Daniel Luis", dias:["lunes","miercoles","viernes"], inicio:"13:45", fin:"15:15" },
-  { sigla:"FIS102", grupo:"BI", materia:"Física II", docente:"Zeballos Paredes Daniel Luis", dias:["martes","jueves","viernes"], inicio:"07:00", fin:"09:15" },
-  { sigla:"FIS102", grupo:"R1", materia:"Física II", docente:"Rocha Argote Fernando", dias:["lunes","miercoles","viernes","sabado"], inicio:"19:45", fin:"21:15" },
+  { sigla:"FIS102", grupo:"BI", materia:"Física II (mar/jue)", docente:"Zeballos Paredes Daniel Luis", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"FIS102", grupo:"BI", materia:"Física II (lab. vie)", docente:"Zeballos Paredes Daniel Luis", dias:["viernes"], inicio:"18:15", fin:"19:45" },
+  { sigla:"FIS102", grupo:"R1", materia:"Física II (lun/mié/vie)", docente:"Rocha Argote Fernando", dias:["lunes","miercoles","viernes"], inicio:"19:45", fin:"21:15" },
+  { sigla:"FIS102", grupo:"R1", materia:"Física II (lab. sáb)", docente:"Rocha Argote Fernando", dias:["sabado"], inicio:"09:15", fin:"10:45" },
 
   // FISICA III
-  { sigla:"FIS200", grupo:"SA", materia:"Física III", docente:"Seña Avendaño Eulogio", dias:["lunes","martes","miercoles"], inicio:"10:45", fin:"13:00" },
+  { sigla:"FIS200", grupo:"SA", materia:"Física III (lun/mié)", docente:"Seña Avendaño Eulogio", dias:["lunes","miercoles"], inicio:"10:45", fin:"13:00" },
+  { sigla:"FIS200", grupo:"SA", materia:"Física III (lab. mar)", docente:"Seña Avendaño Eulogio", dias:["martes"], inicio:"16:45", fin:"18:15" },
   { sigla:"FIS200", grupo:"SB", materia:"Física III", docente:"Argote Claros Irma Isabel", dias:["martes","viernes"], inicio:"11:30", fin:"13:45" },
   { sigla:"FIS200", grupo:"SC", materia:"Física III", docente:"Salvatierra Mercado Rolando", dias:["lunes","miercoles","viernes"], inicio:"15:15", fin:"16:45" },
 
@@ -122,7 +135,7 @@ const MAESTRO_OFERTA_1_2026 = [
   { sigla:"INF119", grupo:"SE", materia:"Estructuras Discretas", docente:"Vargas Castillo Ciro Edgar", dias:["martes","jueves"], inicio:"18:15", fin:"20:30" },
   { sigla:"INF119", grupo:"SF", materia:"Estructuras Discretas", docente:"Martinez Cardona Sarah Mirna", dias:["lunes","miercoles","viernes"], inicio:"07:00", fin:"08:30" },
   { sigla:"INF119", grupo:"SH", materia:"Estructuras Discretas", docente:"Miranda Carrasco Carlos", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
-  { sigla:"INF119", grupo:"SK", materia:"Estructuras Discretas", docente:"Gutierrez Bruno Katime Esther", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"INF119", grupo:"SK", materia:"Estructuras Discretas", docente:"Gutierrez Bruno Katime Esther", dias:["martes","jueves"], inicio:"19:00", fin:"21:15" },
   { sigla:"INF119", grupo:"Z4", materia:"Estructuras Discretas", docente:"Zabala Quiroz Nolberto", dias:["lunes","miercoles","viernes"], inicio:"15:15", fin:"16:45" },
   { sigla:"INF119", grupo:"Z2", materia:"Estructuras Discretas", docente:"Zabala Quiroz Nolberto", dias:["lunes","miercoles","viernes"], inicio:"08:30", fin:"10:00" },
   { sigla:"INF119", grupo:"Z3", materia:"Estructuras Discretas", docente:"Zabala Quiroz Nolberto", dias:["lunes","miercoles","viernes"], inicio:"13:45", fin:"15:15" },
@@ -264,7 +277,8 @@ const MAESTRO_OFERTA_1_2026 = [
   { sigla:"MAT101", grupo:"R1", materia:"Cálculo I", docente:"Oropeza Claure Gustavo Adolfo", dias:["lunes","miercoles","viernes"], inicio:"18:15", fin:"19:45" },
 
   // CALCULO II
-  { sigla:"MAT102", grupo:"C1", materia:"Cálculo II", docente:"Morales Mendez Magaly", dias:["miercoles","viernes"], inicio:"09:15", fin:"11:30" },
+  { sigla:"MAT102", grupo:"C1", materia:"Cálculo II (mié)", docente:"Morales Mendez Magaly", dias:["miercoles"], inicio:"09:15", fin:"11:30" },
+  { sigla:"MAT102", grupo:"C1", materia:"Cálculo II (vie)", docente:"Morales Mendez Magaly", dias:["viernes"], inicio:"07:00", fin:"09:15" },
   { sigla:"MAT102", grupo:"SB", materia:"Cálculo II", docente:"Lazo Arteaga Carlos Roberto", dias:["lunes","miercoles","viernes"], inicio:"20:30", fin:"22:00" },
   { sigla:"MAT102", grupo:"SH", materia:"Cálculo II", docente:"Velasco Guaman Angel", dias:["martes","jueves"], inicio:"09:15", fin:"11:30" },
   { sigla:"MAT102", grupo:"SN", materia:"Cálculo II", docente:"Calizaya Ajhuacho Jonny Fidel", dias:["martes","jueves"], inicio:"18:15", fin:"20:30" },
@@ -315,8 +329,12 @@ const MAESTRO_OFERTA_1_2026 = [
 
   // METODOLOGIA DE LA INVESTIGACION
   { sigla:"MET100", grupo:"W1", materia:"Metodología de la Investigación", docente:"Perez Delgadillo Shirley Eulalia", dias:["martes","jueves"], inicio:"19:00", fin:"20:30" },
-  { sigla:"MET100", grupo:"SA", materia:"Metodología de la Investigación", docente:"Schmitter Schmitter Eidy", dias:["martes","viernes"], inicio:"07:00", fin:"09:15" },
-  { sigla:"MET100", grupo:"SB", materia:"Metodología de la Investigación", docente:"Schmitter Schmitter Eidy", dias:["martes","jueves"], inicio:"07:00", fin:"09:15" },
+  { sigla:"MET100", grupo:"SB", materia:"Metodología de la Investigación", docente:"Schmitter Schmitter Eidy",
+    bloques:[{dias:["martes"], inicio:"07:00", fin:"09:15"},{dias:["jueves"], inicio:"11:30", fin:"13:45"}],
+    dias:["martes","jueves"], inicio:"07:00", fin:"13:45" },
+  { sigla:"MET100", grupo:"SA", materia:"Metodología de la Investigación", docente:"Schmitter Schmitter Eidy",
+    bloques:[{dias:["jueves"], inicio:"07:00", fin:"09:15"},{dias:["viernes"], inicio:"16:00", fin:"18:15"}],
+    dias:["jueves","viernes"], inicio:"07:00", fin:"18:15" },
   { sigla:"MET100", grupo:"I1", materia:"Metodología de la Investigación", docente:"Oropeza Claure Gustavo Adolfo", dias:["martes","jueves"], inicio:"18:15", fin:"19:45" },
   { sigla:"MET100", grupo:"I2", materia:"Metodología de la Investigación", docente:"Caceres Antelo Cindy Elisa", dias:["lunes","miercoles"], inicio:"07:00", fin:"08:30" },
 

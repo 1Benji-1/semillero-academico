@@ -20,7 +20,8 @@ const CONFIG = {
         { inicio: '19:00', fin: '19:45', label: '19:00 - 19:45' },
         { inicio: '19:45', fin: '20:30', label: '19:45 - 20:30' },
         { inicio: '20:30', fin: '21:15', label: '20:30 - 21:15' },
-        { inicio: '21:15', fin: '22:00', label: '21:15 - 22:00' }
+        { inicio: '21:15', fin: '22:00', label: '21:15 - 22:00' },
+        { inicio: '22:00', fin: '22:45', label: '22:00 - 22:45' }
     ]
 };
 
@@ -1219,7 +1220,7 @@ function isMobile() { return window.innerWidth < 768; }
 const HORARIO_RANGOS = {
     mañana: { inicio: 0, fin: 7 },   // 07:00 - 12:15
     tarde:  { inicio: 8, fin: 13 },  // 13:00 - 17:30
-    noche:  { inicio: 14, fin: 19 }  // 18:15 - 22:00
+    noche:  { inicio: 14, fin: 21 }  // 18:15 - 22:45
 };
 
 function obtenerBloquesVisibles() {
@@ -1336,7 +1337,7 @@ function initSchedule() {
         if (bloqueIdx === HORARIO_RANGOS.noche.inicio) seccionIcon = '🌙 ';
         
         horaCell.textContent = mob
-            ? bloque.inicio
+            ? bloque.inicio + '-' + bloque.fin
             : seccionIcon + bloque.label;
         grid.appendChild(horaCell);
 
@@ -2033,12 +2034,20 @@ function _filtrarMaestro(term) {
 
     if (filtroActivo !== 'todos') {
         resultados = resultados.filter(e => {
+            // Para entradas con bloques mixtos, usar todos los dias/inicio combinados
+            const todosLosDias = Array.isArray(e.bloques) && e.bloques.length > 0
+                ? e.bloques.flatMap(b => b.dias)
+                : (e.dias || []);
+            const primerInicio = Array.isArray(e.bloques) && e.bloques.length > 0
+                ? e.bloques[0].inicio
+                : e.inicio;
+
             if (filtroActivo === 'lmv')
-                return e.dias && e.dias.includes('lunes') && e.dias.includes('miercoles') && e.dias.includes('viernes');
+                return todosLosDias.includes('lunes') && todosLosDias.includes('miercoles') && todosLosDias.includes('viernes');
             if (filtroActivo === 'mj')
-                return e.dias && e.dias.includes('martes') && e.dias.includes('jueves') &&
-                       !e.dias.includes('lunes') && !e.dias.includes('miercoles');
-            const turno = _turnoDesde(e.inicio);
+                return todosLosDias.includes('martes') && todosLosDias.includes('jueves') &&
+                       !todosLosDias.includes('lunes') && !todosLosDias.includes('miercoles');
+            const turno = _turnoDesde(primerInicio);
             return turno === filtroActivo;
         });
     }
@@ -2080,8 +2089,18 @@ function buscarEnMaestro(q) {
 function _renderCardOferta(e, idx) {
     const esVirtual = e.inicio === 'Virtual';
     const sinHorario = !e.inicio || e.inicio === '';
-    const diasStr = esVirtual ? '🌐 Virtual' : sinHorario ? '— Sin horario asignado' : _diasLabel(e.dias);
-    const horaStr = esVirtual ? '' : sinHorario ? '' : `${e.inicio} – ${e.fin}`;
+
+    // Soporte para entradas con campo `bloques` (horarios mixtos por día)
+    const tieneBloquesMixtos = Array.isArray(e.bloques) && e.bloques.length > 1;
+
+    let diasStr, horaStr;
+    if (tieneBloquesMixtos) {
+        diasStr = null; // se renderiza aparte
+        horaStr = null;
+    } else {
+        diasStr = esVirtual ? '🌐 Virtual' : sinHorario ? '— Sin horario asignado' : _diasLabel(e.dias);
+        horaStr = esVirtual ? '' : sinHorario ? '' : `${e.inicio} – ${e.fin}`;
+    }
 
     const colorMap = {
         'INF':'#4f9cf9', 'MAT':'#f97b4f', 'FIS':'#a78bfa',
@@ -2114,8 +2133,13 @@ function _renderCardOferta(e, idx) {
             <div class="oferta-materia">${e.materia}</div>
             <div class="oferta-docente">👨‍🏫 ${e.docente}</div>
             <div class="oferta-horario">
-                ${diasStr ? `<span class="oferta-dias">${diasStr}</span>` : ''}
-                ${horaStr ? `<span class="oferta-hora">🕐 ${horaStr}</span>` : ''}
+                ${tieneBloquesMixtos
+                    ? e.bloques.map(b =>
+                        `<span class="oferta-dias">${_diasLabel(b.dias)}</span><span class="oferta-hora">🕐 ${b.inicio} – ${b.fin}</span>`
+                      ).join('<br style="margin:2px 0">')
+                    : `${diasStr ? `<span class="oferta-dias">${diasStr}</span>` : ''}
+                       ${horaStr ? `<span class="oferta-hora">🕐 ${horaStr}</span>` : ''}`
+                }
                 ${yaEnHorario
                     ? `<span class="oferta-added-badge">✅ En tu horario</span>`
                     : choqueNombre
@@ -2126,7 +2150,7 @@ function _renderCardOferta(e, idx) {
         <div class="oferta-card-actions">
             ${yaEnHorario
                 ? `<button class="btn-oferta-added" disabled>✓ Agregada</button>`
-                : esVirtual || sinHorario
+                : (esVirtual || (sinHorario && !tieneBloquesMixtos))
                 ? `<button class="btn-oferta-virtual" disabled>🌐 Virtual</button>`
                 : choqueNombre
                 ? `<button class="btn-oferta-choque" disabled>⚠️ Choque</button>`
@@ -2142,7 +2166,8 @@ function agregarDesdeOferta(sigla, grupo) {
     const e = todas.find(x => x.sigla === sigla && String(x.grupo) === String(grupo));
     if (!e) { mostrarMensajeError('⚠️ No se encontró la materia.'); return; }
 
-    if (!e.inicio || e.inicio === 'Virtual' || !e.dias || e.dias.length === 0) {
+    const tieneBloquesMixtos = Array.isArray(e.bloques) && e.bloques.length > 0;
+    if (!tieneBloquesMixtos && (!e.inicio || e.inicio === 'Virtual' || !e.dias || e.dias.length === 0)) {
         mostrarMensajeError('⚠️ Esta materia no tiene horario presencial asignado.');
         return;
     }
@@ -2165,10 +2190,17 @@ function agregarDesdeOferta(sigla, grupo) {
     }
 
     const BLOQUES = CONFIG.BLOQUES_HORARIO;
-    const inicioMin = _toMin(e.inicio);
-    const finMin    = _toMin(e.fin);
 
-    for (const dia of e.dias) {
+    // Si la entrada tiene campo `bloques` (horarios mixtos), iterar sobre ellos
+    const segmentos = Array.isArray(e.bloques) && e.bloques.length > 0
+        ? e.bloques
+        : [{ dias: e.dias, inicio: e.inicio, fin: e.fin }];
+
+    for (const seg of segmentos) {
+        const inicioMin = _toMin(seg.inicio);
+        const finMin    = _toMin(seg.fin);
+
+        for (const dia of seg.dias) {
         // Bloques cuyos minutos caen completamente dentro del rango de la materia
         const bloquesMateria = BLOQUES.filter(b => {
             const bIni = _toMin(b.inicio);
@@ -2188,13 +2220,13 @@ function agregarDesdeOferta(sigla, grupo) {
                 return;
             }
             scheduleData.push({
-                materia: nombreMateria,  // Solo nombre de la materia
+                materia: nombreMateria,
                 docente: e.docente,
                 dia,
-                bloqueLabel: `${e.inicio} - ${e.fin}`,
-                inicio: e.inicio,
-                fin: e.fin,
-                identificador: identificador  // Para identificación interna
+                bloqueLabel: `${seg.inicio} - ${seg.fin}`,
+                inicio: seg.inicio,
+                fin: seg.fin,
+                identificador: identificador
             });
         } else {
             // Verificar cada bloque por separado
@@ -2210,17 +2242,18 @@ function agregarDesdeOferta(sigla, grupo) {
             // Todo ok → agregar
             for (const b of bloquesMateria) {
                 scheduleData.push({
-                    materia: nombreMateria,  // Solo nombre de la materia
+                    materia: nombreMateria,
                     docente: e.docente,
                     dia,
                     bloqueLabel: b.label,
                     inicio: b.inicio,
                     fin: b.fin,
-                    identificador: identificador  // Para identificación interna
+                    identificador: identificador
                 });
             }
         }
-    }
+        } // end for dia
+    } // end for seg
 
     renderSchedule();
     mostrarMensajeExito(`✅ "${e.materia}" — ${e.docente} agregada al horario`);
@@ -2246,21 +2279,25 @@ function generarBloques() {
 
 // ── CHOQUE: compara en minutos, excluye la propia materia ──────
 function _verificarChoqueOferta(e) {
-    if (!e.dias || !e.inicio || !e.fin) return null;
-    const eIni = _toMin(e.inicio);
-    const eFin = _toMin(e.fin);
     const idPropio = `${e.sigla}-${e.grupo}`;
 
-    for (const dia of e.dias) {
-        const choque = scheduleData.find(s => {
-            // Mismo día
-            if (s.dia !== dia) return false;
-            // No contar la propia materia
-            if (s.identificador === idPropio) return false;
-            // Solapamiento real: a.inicio < b.fin  &&  a.fin > b.inicio
-            return eIni < _toMin(s.fin) && eFin > _toMin(s.inicio);
-        });
-        if (choque) return choque.materia;
+    // Soporte para bloques mixtos
+    const segmentos = Array.isArray(e.bloques) && e.bloques.length > 0
+        ? e.bloques
+        : (e.dias && e.inicio && e.fin ? [{ dias: e.dias, inicio: e.inicio, fin: e.fin }] : []);
+
+    for (const seg of segmentos) {
+        if (!seg.dias || !seg.inicio || !seg.fin) continue;
+        const eIni = _toMin(seg.inicio);
+        const eFin = _toMin(seg.fin);
+        for (const dia of seg.dias) {
+            const choque = scheduleData.find(s => {
+                if (s.dia !== dia) return false;
+                if (s.identificador === idPropio) return false;
+                return eIni < _toMin(s.fin) && eFin > _toMin(s.inicio);
+            });
+            if (choque) return choque.materia;
+        }
     }
     return null;
 }
