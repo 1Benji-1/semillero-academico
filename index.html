@@ -245,61 +245,90 @@
             <!-- ==================== HORARIOS ==================== -->
             <section id="view-horarios" class="view">
                 <div class="view-header">
-                    <h2>Constructor de Horarios</h2>
-                    <p class="view-subtitle">Crea tu horario académico personalizado (bloques de 45 minutos)</p>
+                    <h2>🗓️ Constructor de Horarios</h2>
+                    <p class="view-subtitle">Crea tu horario académico personalizado · Semestre 1-2026</p>
                 </div>
 
                 <!-- Datos del estudiante para el PDF -->
                 <div class="horarios-student-info">
                     <div class="student-info-row">
                         <input type="text" id="nombreEstudianteInput" placeholder="👤 Nombre del estudiante" class="input-field">
-                        <input type="text" id="carreraInput"          placeholder="🎓 Carrera" class="input-field">
+                        <input type="text" id="carreraInput" placeholder="🎓 Carrera" class="input-field">
                     </div>
                 </div>
 
-                <div class="horarios-controls">
-                    <input type="text" id="materiaInput"  placeholder="📚 Nombre de la materia" class="input-field">
-                    <input type="text" id="docenteInput"  placeholder="👨‍🏫 Docente (opcional)" class="input-field">
-                    
-                    <!-- Selección de días con checkboxes -->
-                    <div class="dias-selector">
-                        <label class="dias-label">📅 Días:</label>
-                        <div class="dias-checkboxes">
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="lunes"> Lun
-                            </label>
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="martes"> Mar
-                            </label>
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="miercoles"> Mié
-                            </label>
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="jueves"> Jue
-                            </label>
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="viernes"> Vie
-                            </label>
-                            <label class="dia-checkbox-label">
-                                <input type="checkbox" class="dias-checkbox" value="sabado"> Sáb
-                            </label>
+                <!-- TABS: Buscador / Manual -->
+                <div class="horario-tabs">
+                    <button class="horario-tab active" id="tab-buscador" onclick="switchHorarioTab('buscador')">
+                        🔍 Buscar Docente / Materia
+                    </button>
+                    <button class="horario-tab" id="tab-manual" onclick="switchHorarioTab('manual')">
+                        ✏️ Agregar Manualmente
+                    </button>
+                </div>
+
+                <!-- ══════════ TAB BUSCADOR ══════════ -->
+                <div id="panel-buscador" class="horario-panel">
+                    <div class="buscador-header">
+                        <p class="buscador-hint">📋 Datos del <strong>Maestro de Oferta Oficial 1-2026</strong> — busca por materia, docente o grupo y añade directamente a tu horario.</p>
+                    </div>
+                    <div class="buscador-search-row">
+                        <div class="buscador-input-wrap">
+                            <span class="buscador-icon">🔍</span>
+                            <input type="text" id="buscadorInput"
+                                placeholder="Buscar por materia, docente o sigla… (ej: Cálculo, Mollo, INF120)"
+                                class="input-field buscador-input"
+                                oninput="buscarEnMaestro(this.value)"
+                                autocomplete="off">
+                            <button class="buscador-clear-btn" onclick="limpiarBuscador()" title="Limpiar búsqueda">✕</button>
                         </div>
-                        <div class="dias-rapidos">
-                            <button type="button" class="dias-rapidos-btn" onclick="seleccionarDiasRapido('lmv')">
-                                ⚡ Lun-Mié-Vie
-                            </button>
-                            <button type="button" class="dias-rapidos-btn" onclick="seleccionarDiasRapido('mj')">
-                                ⚡ Mar-Jue
-                            </button>
+                        <div class="buscador-filtros">
+                            <button class="filtro-btn active" data-filtro="todos" onclick="setFiltro(this,'todos')">Todos</button>
+                            <button class="filtro-btn" data-filtro="lmv" onclick="setFiltro(this,'lmv')">L-M-V</button>
+                            <button class="filtro-btn" data-filtro="mj" onclick="setFiltro(this,'mj')">Mar-Jue</button>
+                            <button class="filtro-btn" data-filtro="manana" onclick="setFiltro(this,'manana')">Mañana</button>
+                            <button class="filtro-btn" data-filtro="tarde" onclick="setFiltro(this,'tarde')">Tarde</button>
+                            <button class="filtro-btn" data-filtro="noche" onclick="setFiltro(this,'noche')">Noche</button>
                         </div>
                     </div>
-                    
-                    <select id="bloqueSelect" class="input-field">
-                        <option value="">Seleccionar bloque horario</option>
-                    </select>
-                    <button class="btn-add" onclick="addToSchedule()">
-                        ➕ Agregar Materia
-                    </button>
+                    <div id="buscadorResultados" class="buscador-resultados">
+                        <div class="buscador-placeholder">
+                            <div class="buscador-placeholder-icon">🎓</div>
+                            <p>Escribe para buscar en el Maestro de Oferta 1-2026</p>
+                            <p class="buscador-placeholder-sub">Contiene <strong>todas las materias</strong> con sus docentes y horarios oficiales</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════ TAB MANUAL ══════════ -->
+                <div id="panel-manual" class="horario-panel" style="display:none;">
+                    <div class="horarios-controls">
+                        <input type="text" id="materiaInput" placeholder="📚 Nombre de la materia" class="input-field">
+                        <input type="text" id="docenteInput" placeholder="👨‍🏫 Docente (opcional)" class="input-field">
+
+                        <div class="dias-selector">
+                            <label class="dias-label">📅 Días:</label>
+                            <div class="dias-checkboxes">
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="lunes"> Lun</label>
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="martes"> Mar</label>
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="miercoles"> Mié</label>
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="jueves"> Jue</label>
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="viernes"> Vie</label>
+                                <label class="dia-checkbox-label"><input type="checkbox" class="dias-checkbox" value="sabado"> Sáb</label>
+                            </div>
+                            <div class="dias-rapidos">
+                                <button type="button" class="dias-rapidos-btn" onclick="seleccionarDiasRapido('lmv')">⚡ Lun-Mié-Vie</button>
+                                <button type="button" class="dias-rapidos-btn" onclick="seleccionarDiasRapido('mj')">⚡ Mar-Jue</button>
+                            </div>
+                        </div>
+
+                        <select id="bloqueSelect" class="input-field">
+                            <option value="">Seleccionar bloque horario</option>
+                        </select>
+                        <button class="btn-add" onclick="addToSchedule()">
+                            ➕ Agregar Materia
+                        </button>
+                    </div>
                 </div>
 
                 <div id="horarioMensaje" style="margin-bottom: 16px; display: none;"></div>
@@ -309,12 +338,8 @@
                 </div>
 
                 <div class="horario-actions">
-                    <button class="btn-download-pdf" onclick="descargarHorarioPDF()">
-                        📥 Descargar PDF
-                    </button>
-                    <button class="btn-danger" style="margin-top:0;" onclick="clearSchedule()">
-                        🗑️ Limpiar Horario
-                    </button>
+                    <button class="btn-download-pdf" onclick="descargarHorarioPDF()">📥 Descargar PDF</button>
+                    <button class="btn-danger" style="margin-top:0;" onclick="clearSchedule()">🗑️ Limpiar Horario</button>
                 </div>
             </section>
 
@@ -1049,6 +1074,7 @@
     <!-- Glitch overlay for Docentes animation -->
     <div id="glitchOverlay" class="glitch-overlay"></div>
 
+    <script src="js/maestro_oferta_data.js"></script>
     <script src="js/app.js"></script>
     <script src="js/recomendaciones.js"></script>
     <script src="js/semillita.js"></script>

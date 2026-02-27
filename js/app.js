@@ -1605,33 +1605,30 @@ function obtenerBloquesConClases() {
     return CONFIG.BLOQUES_HORARIO.slice(indices[0], indices[indices.length - 1] + 1);
 }
 
-// ── Dibuja una celda de materia (equivale a \celda{color}{materia}{grupo}{docente}) ──
-// ── \celda{color}{materia}{grupo}{docente} — LaTeX exacto ──
-// \newcommand{\celda}[4]{\cellcolor{#1}\begin{tabular}{c}\textbf{#2 - #3}\\[4pt]{\small #4}\end{tabular}}
+// ── Dibuja una celda de materia - SOLO materia y docente ──
 function _dibujarCelda(doc, x, y, w, h, colores, materia, grupo, docente) {
     const { bg, acc } = colores;
 
-    // \cellcolor{bg} — fondo de celda
+    // Fondo de celda
     doc.setFillColor(...bg);
     doc.rect(x, y, w, h, 'F');
 
-    // Barra de acento izquierda (equivalente visual al color de fondo)
+    // Barra de acento izquierda
     doc.setFillColor(...acc);
     doc.rect(x, y, 2.2, h, 'F');
 
     const cx = x + w / 2 + 1;
-    let ty = y + h / 2 - (grupo ? 3.5 : 1.5);
+    let ty = y + h / 2 - 3.5;
 
-    // \textbf{materia - grupo}
+    // SOLO el nombre de la materia (sin grupo)
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.5);
     doc.setTextColor(30, 40, 60);
-    const materiaGrupo = grupo ? (materia + ' - ' + grupo) : materia;
-    const lineas = doc.splitTextToSize(materiaGrupo, w - 6);
+    const lineas = doc.splitTextToSize(materia, w - 6);
     doc.text(lineas, cx, ty, { align: 'center' });
     ty += lineas.length * 3.8 + 1.5;
 
-    // {\small docente}
+    // Nombre del docente
     if (docente) {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(6.2);
@@ -1799,8 +1796,8 @@ async function descargarHorarioPDF() {
             if (item) {
                 _dibujarCelda(doc, cellX, rowY, DIA_W, ROW_H,
                     materiaColor[item.materia],
-                    item.materia,
-                    item.grupo || '',
+                    item.materia,      // Solo nombre de materia
+                    null,              // NO mostrar grupo
                     item.docente || '');
             } else {
                 // \cellcolor{colorVacio} — blanco
@@ -1846,9 +1843,9 @@ async function descargarHorarioPDF() {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(6.5);
         doc.setTextColor(50, 65, 85);
-        const g = item.grupo ? (' - ' + item.grupo) : '';
-        const d = item.docente ? (' (' + item.docente + ')') : '';
-        const label = item.materia + g + d;
+        // SOLO materia y docente (sin grupo ni sigla)
+        const d = item.docente ? (' - ' + item.docente) : '';
+        const label = item.materia + d;
         doc.text(label, lx + 7.5, legY);
         lx += doc.getTextWidth(label) + 16;
         if (lx > PW - MX - 30) { lx = MX + 24; legY += 6; }
@@ -1863,7 +1860,7 @@ async function descargarHorarioPDF() {
     doc.setTextColor(120, 130, 145);
     doc.text('Semillero Ac\u00e9demico \u00b7 FICCT \u00b7 UAGRM \u00b7 Gesti\u00f3n 2026', PW / 2, PH - 5, { align: 'center' });
 
-    // ─── DESCARGA — PC y M\u00f3vil ───
+    // ─── DESCARGA — PC y Móvil ───
     const safeName = (nombreEst || 'estudiante')
         .replace(/\s+/g, '_')
         .replace(/[^\w\u00e0-\u024f]/g, '')
@@ -1872,26 +1869,62 @@ async function descargarHorarioPDF() {
     const filename = 'horario_' + safeName + '_semestre1_2026.pdf';
 
     try {
-        const blob = doc.output('blob');
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function() {
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }, 3000);
-    } catch(e) {
-        // Fallback: abrir en nueva pestaña (compatible con todos los dispositivos)
+        // Generar el PDF como blob
+        const pdfBlob = doc.output('blob');
+        
+        // Verificar que el blob se generó correctamente
+        if (!pdfBlob || pdfBlob.size === 0) {
+            throw new Error('PDF generado está vacío');
+        }
+        
+        // Crear URL del blob
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        
+        // Crear elemento de descarga
+        const downloadLink = document.createElement('a');
+        downloadLink.href = blobUrl;
+        downloadLink.download = filename;
+        downloadLink.style.display = 'none';
+        
+        // Agregar al DOM y hacer click
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        
+        // Limpiar después de 5 segundos
+        setTimeout(() => {
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(blobUrl);
+        }, 5000);
+        
+        // Mostrar mensaje de éxito
+        mostrarMensajeExito('✅ PDF descargado correctamente');
+        
+    } catch (error) {
+        console.error('Error al descargar PDF:', error);
+        
+        // Fallback 1: Intentar abrir en nueva pestaña
         try {
-            const blob = doc.output('blob');
-            const url  = URL.createObjectURL(blob);
-            window.open(url, '_blank');
-        } catch(e2) {
-            doc.output('dataurlnewwindow', { filename: filename });
+            const pdfBlob = doc.output('blob');
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            const newWindow = window.open(blobUrl, '_blank');
+            
+            if (!newWindow) {
+                throw new Error('Popup bloqueado');
+            }
+            
+            mostrarMensajeExito('✅ PDF abierto en nueva pestaña');
+            
+        } catch (error2) {
+            console.error('Error en fallback 1:', error2);
+            
+            // Fallback 2: Descarga directa usando dataurlnewwindow
+            try {
+                doc.save(filename);
+                mostrarMensajeExito('✅ PDF guardado');
+            } catch (error3) {
+                console.error('Error en fallback 2:', error3);
+                mostrarMensajeError('❌ Error al descargar el PDF. Por favor intenta de nuevo.');
+            }
         }
     }
 }
@@ -1929,3 +1962,312 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+
+// ============================================================
+//  BUSCADOR DEL MAESTRO DE OFERTA 1-2026
+// ============================================================
+
+let filtroActivo = 'todos';
+
+function switchHorarioTab(tab) {
+    document.getElementById('panel-buscador').style.display = tab === 'buscador' ? '' : 'none';
+    document.getElementById('panel-manual').style.display   = tab === 'manual'   ? '' : 'none';
+    document.getElementById('tab-buscador').classList.toggle('active', tab === 'buscador');
+    document.getElementById('tab-manual').classList.toggle('active', tab === 'manual');
+}
+
+function setFiltro(btn, filtro) {
+    filtroActivo = filtro;
+    document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const q = document.getElementById('buscadorInput')?.value || '';
+    buscarEnMaestro(q);
+}
+
+function limpiarBuscador() {
+    const inp = document.getElementById('buscadorInput');
+    if (inp) { inp.value = ''; }
+    filtroActivo = 'todos';
+    document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+    const def = document.querySelector('.filtro-btn[data-filtro="todos"]');
+    if (def) def.classList.add('active');
+    const res = document.getElementById('buscadorResultados');
+    if (res) res.innerHTML = `
+        <div class="buscador-placeholder">
+            <div class="buscador-placeholder-icon">🎓</div>
+            <p>Escribe para buscar en el Maestro de Oferta 1-2026</p>
+            <p class="buscador-placeholder-sub">Contiene <strong>todas las materias</strong> con sus docentes y horarios oficiales</p>
+        </div>`;
+}
+
+function _diasLabel(dias) {
+    const MAP = { lunes:'Lun', martes:'Mar', miercoles:'Mié', jueves:'Jue', viernes:'Vie', sabado:'Sáb' };
+    if (!dias || dias.length === 0) return '—';
+    return dias.map(d => MAP[d] || d).join(' · ');
+}
+
+function _turnoDesde(inicio) {
+    if (!inicio || inicio === 'Virtual') return null;
+    const h = parseInt(inicio.split(':')[0], 10);
+    if (h < 12) return 'manana';
+    if (h < 18) return 'tarde';
+    return 'noche';
+}
+
+// Convierte "HH:MM" a minutos para comparar correctamente
+function _toMin(t) {
+    if (!t || t === 'Virtual') return -1;
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+}
+
+function _filtrarMaestro(term) {
+    let resultados = (typeof MAESTRO_OFERTA_1_2026 !== 'undefined' ? MAESTRO_OFERTA_1_2026 : []).filter(e => {
+        if (!term) return true;
+        const haystack = [e.sigla, e.grupo, e.materia, e.docente]
+            .join(' ')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        return term.split(' ').every(w => haystack.includes(w));
+    });
+
+    if (filtroActivo !== 'todos') {
+        resultados = resultados.filter(e => {
+            if (filtroActivo === 'lmv')
+                return e.dias && e.dias.includes('lunes') && e.dias.includes('miercoles') && e.dias.includes('viernes');
+            if (filtroActivo === 'mj')
+                return e.dias && e.dias.includes('martes') && e.dias.includes('jueves') &&
+                       !e.dias.includes('lunes') && !e.dias.includes('miercoles');
+            const turno = _turnoDesde(e.inicio);
+            return turno === filtroActivo;
+        });
+    }
+    return resultados;
+}
+
+function buscarEnMaestro(q) {
+    const res = document.getElementById('buscadorResultados');
+    if (!res) return;
+
+    const term = (q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+    if (!term && filtroActivo === 'todos') {
+        res.innerHTML = `
+            <div class="buscador-placeholder">
+                <div class="buscador-placeholder-icon">🎓</div>
+                <p>Escribe para buscar en el Maestro de Oferta 1-2026</p>
+                <p class="buscador-placeholder-sub">Contiene <strong>todas las materias</strong> con sus docentes y horarios oficiales</p>
+            </div>`;
+        return;
+    }
+
+    const resultados = _filtrarMaestro(term);
+
+    if (resultados.length === 0) {
+        res.innerHTML = `<div class="buscador-empty"><span>😕</span><p>Sin resultados para "<strong>${q}</strong>"</p><p class="buscador-placeholder-sub">Intenta con el nombre del docente, sigla o materia</p></div>`;
+        return;
+    }
+
+    const mostrar = resultados.slice(0, 60);
+
+    res.innerHTML = `
+        <div class="buscador-count">${resultados.length} resultado${resultados.length !== 1 ? 's' : ''} encontrado${resultados.length !== 1 ? 's' : ''} ${resultados.length > 60 ? '(mostrando los primeros 60)' : ''}</div>
+        <div class="buscador-cards">
+            ${mostrar.map((e, i) => _renderCardOferta(e, i)).join('')}
+        </div>`;
+}
+
+function _renderCardOferta(e, idx) {
+    const esVirtual = e.inicio === 'Virtual';
+    const sinHorario = !e.inicio || e.inicio === '';
+    const diasStr = esVirtual ? '🌐 Virtual' : sinHorario ? '— Sin horario asignado' : _diasLabel(e.dias);
+    const horaStr = esVirtual ? '' : sinHorario ? '' : `${e.inicio} – ${e.fin}`;
+
+    const colorMap = {
+        'INF':'#4f9cf9', 'MAT':'#f97b4f', 'FIS':'#a78bfa',
+        'RDS':'#34d399', 'ELC':'#f59e0b', 'ELT':'#ec4899',
+        'ADM':'#6366f1', 'ECO':'#14b8a6', 'LIN':'#f472b6',
+        'MET':'#94a3b8', 'ROB':'#fb923c'
+    };
+    const prefix = e.sigla.substring(0, 3);
+    const color = colorMap[prefix] || '#64748b';
+
+    // ── PRIORIDAD CORRECTA ──────────────────────────────────────
+    // 1) ¿Ya está en el horario?  → marcar como agregada, NO buscar choques
+    // 2) ¿Tiene choque con OTRA materia diferente?  → mostrar choque
+    // 3) Normal → botón agregar
+    const yaEnHorario = _yaAgregada(e);
+    // Solo verificar choque si NO está ya en el horario
+    const choqueNombre = (!yaEnHorario && e.dias && e.dias.length > 0 && e.inicio && !esVirtual && !sinHorario)
+        ? _verificarChoqueOferta(e)
+        : null;
+
+    const estadoClass = yaEnHorario ? ' oferta-card-added' : choqueNombre ? ' oferta-card-choque' : '';
+
+    return `
+    <div class="oferta-card${estadoClass}" style="--card-color:${color}">
+        <div class="oferta-card-left">
+            <span class="oferta-sigla" style="background:${color}22;color:${color}">${e.sigla}</span>
+            <span class="oferta-grupo">Grupo ${e.grupo}</span>
+        </div>
+        <div class="oferta-card-body">
+            <div class="oferta-materia">${e.materia}</div>
+            <div class="oferta-docente">👨‍🏫 ${e.docente}</div>
+            <div class="oferta-horario">
+                ${diasStr ? `<span class="oferta-dias">${diasStr}</span>` : ''}
+                ${horaStr ? `<span class="oferta-hora">🕐 ${horaStr}</span>` : ''}
+                ${yaEnHorario
+                    ? `<span class="oferta-added-badge">✅ En tu horario</span>`
+                    : choqueNombre
+                    ? `<span class="oferta-choque-badge">⚠️ Choque con "${choqueNombre}"</span>`
+                    : ''}
+            </div>
+        </div>
+        <div class="oferta-card-actions">
+            ${yaEnHorario
+                ? `<button class="btn-oferta-added" disabled>✓ Agregada</button>`
+                : esVirtual || sinHorario
+                ? `<button class="btn-oferta-virtual" disabled>🌐 Virtual</button>`
+                : choqueNombre
+                ? `<button class="btn-oferta-choque" disabled>⚠️ Choque</button>`
+                : `<button class="btn-oferta-add" onclick="agregarDesdeOferta('${e.sigla}','${e.grupo}')">➕ Agregar</button>`
+            }
+        </div>
+    </div>`;
+}
+
+function agregarDesdeOferta(sigla, grupo) {
+    // Buscar directamente por sigla y grupo (identificador único) — evita bugs de índice
+    const todas = (typeof MAESTRO_OFERTA_1_2026 !== 'undefined' ? MAESTRO_OFERTA_1_2026 : []);
+    const e = todas.find(x => x.sigla === sigla && String(x.grupo) === String(grupo));
+    if (!e) { mostrarMensajeError('⚠️ No se encontró la materia.'); return; }
+
+    if (!e.inicio || e.inicio === 'Virtual' || !e.dias || e.dias.length === 0) {
+        mostrarMensajeError('⚠️ Esta materia no tiene horario presencial asignado.');
+        return;
+    }
+
+    // SOLO guardar el nombre limpio de la materia (sin sigla ni grupo)
+    const nombreMateria = e.materia;
+    const identificador = `${e.sigla}-${e.grupo}`; // Para identificación interna
+
+    // Si ya está agregada, no hacer nada
+    if (_yaAgregada(e)) {
+        mostrarMensajeError(`⚠️ "${e.materia}" ya está en tu horario.`);
+        return;
+    }
+
+    // Verificar choques antes de agregar
+    const choquePrevia = _verificarChoqueOferta(e);
+    if (choquePrevia) {
+        mostrarMensajeError(`❌ Choque de horarios con "${choquePrevia}"`);
+        return;
+    }
+
+    const BLOQUES = CONFIG.BLOQUES_HORARIO;
+    const inicioMin = _toMin(e.inicio);
+    const finMin    = _toMin(e.fin);
+
+    for (const dia of e.dias) {
+        // Bloques cuyos minutos caen completamente dentro del rango de la materia
+        const bloquesMateria = BLOQUES.filter(b => {
+            const bIni = _toMin(b.inicio);
+            const bFin = _toMin(b.fin);
+            return bIni < finMin && bFin > inicioMin; // solapamiento
+        });
+
+        if (bloquesMateria.length === 0) {
+            // Rango no alineado exactamente con bloques de 45 min → insertar como bloque único
+            const ocupado = scheduleData.find(s =>
+                s.dia === dia &&
+                _toMin(s.inicio) < finMin &&
+                _toMin(s.fin) > inicioMin
+            );
+            if (ocupado) {
+                mostrarMensajeError(`❌ Choque el ${dia}: "${ocupado.materia}" (${ocupado.inicio}–${ocupado.fin})`);
+                return;
+            }
+            scheduleData.push({
+                materia: nombreMateria,  // Solo nombre de la materia
+                docente: e.docente,
+                dia,
+                bloqueLabel: `${e.inicio} - ${e.fin}`,
+                inicio: e.inicio,
+                fin: e.fin,
+                identificador: identificador  // Para identificación interna
+            });
+        } else {
+            // Verificar cada bloque por separado
+            for (const b of bloquesMateria) {
+                const ocupado = scheduleData.find(s =>
+                    s.dia === dia && s.bloqueLabel === b.label
+                );
+                if (ocupado) {
+                    mostrarMensajeError(`❌ Choque el ${dia}: "${ocupado.materia}" ya ocupa ${b.label}`);
+                    return;
+                }
+            }
+            // Todo ok → agregar
+            for (const b of bloquesMateria) {
+                scheduleData.push({
+                    materia: nombreMateria,  // Solo nombre de la materia
+                    docente: e.docente,
+                    dia,
+                    bloqueLabel: b.label,
+                    inicio: b.inicio,
+                    fin: b.fin,
+                    identificador: identificador  // Para identificación interna
+                });
+            }
+        }
+    }
+
+    renderSchedule();
+    mostrarMensajeExito(`✅ "${e.materia}" — ${e.docente} agregada al horario`);
+    buscarEnMaestro(document.getElementById('buscadorInput')?.value || '');
+}
+
+function generarBloques() {
+    const HORARIOS = [
+        {inicio:'07:00',fin:'07:45'},{inicio:'07:45',fin:'08:30'},
+        {inicio:'08:30',fin:'09:15'},{inicio:'09:15',fin:'10:00'},
+        {inicio:'10:00',fin:'10:45'},{inicio:'10:45',fin:'11:30'},
+        {inicio:'11:30',fin:'12:15'},{inicio:'12:15',fin:'13:00'},
+        {inicio:'13:00',fin:'13:45'},{inicio:'13:45',fin:'14:30'},
+        {inicio:'14:30',fin:'15:15'},{inicio:'15:15',fin:'16:00'},
+        {inicio:'16:00',fin:'16:45'},{inicio:'16:45',fin:'17:30'},
+        {inicio:'17:30',fin:'18:15'},{inicio:'18:15',fin:'19:00'},
+        {inicio:'19:00',fin:'19:45'},{inicio:'19:45',fin:'20:30'},
+        {inicio:'20:30',fin:'21:15'},{inicio:'21:15',fin:'22:00'},
+        {inicio:'22:00',fin:'22:45'},
+    ];
+    return HORARIOS.map(h => ({ label: `${h.inicio} - ${h.fin}`, inicio: h.inicio, fin: h.fin }));
+}
+
+// ── CHOQUE: compara en minutos, excluye la propia materia ──────
+function _verificarChoqueOferta(e) {
+    if (!e.dias || !e.inicio || !e.fin) return null;
+    const eIni = _toMin(e.inicio);
+    const eFin = _toMin(e.fin);
+    const idPropio = `${e.sigla}-${e.grupo}`;
+
+    for (const dia of e.dias) {
+        const choque = scheduleData.find(s => {
+            // Mismo día
+            if (s.dia !== dia) return false;
+            // No contar la propia materia
+            if (s.identificador === idPropio) return false;
+            // Solapamiento real: a.inicio < b.fin  &&  a.fin > b.inicio
+            return eIni < _toMin(s.fin) && eFin > _toMin(s.inicio);
+        });
+        if (choque) return choque.materia;
+    }
+    return null;
+}
+
+// ── YA AGREGADA: compara por identificador único ──────────────────
+function _yaAgregada(e) {
+    const id = `${e.sigla}-${e.grupo}`;
+    return scheduleData.some(s => s.identificador === id);
+}
+
